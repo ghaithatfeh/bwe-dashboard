@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FolderTree, Package, Star, TrendingUp } from "lucide-react";
+import { FolderTree, Package, ShoppingCart, Star, TrendingUp, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 const DashboardOverview = () => {
@@ -11,15 +11,19 @@ const DashboardOverview = () => {
     totalProducts: 0,
     featuredProducts: 0,
     topProducts: 0,
+    totalOrders: 0,
+    totalCustomers: 0,
   });
 
   useEffect(() => {
     const fetchStats = async () => {
-      const [categoriesResult, productsResult, featuredResult, topResult] = await Promise.all([
+      const [categoriesResult, productsResult, featuredResult, topResult, ordersResult, customersResult] = await Promise.all([
         supabase.from("categories").select("id", { count: "exact", head: true }),
         supabase.from("products").select("id", { count: "exact", head: true }),
         supabase.from("products").select("id", { count: "exact", head: true }).eq("is_featured", true),
         supabase.from("products").select("id", { count: "exact", head: true }).eq("top_products", true),
+        supabase.from("orders").select("id", { count: "exact", head: true }),
+        supabase.rpc("admin_list_users"),
       ]);
 
       setStats({
@@ -27,6 +31,8 @@ const DashboardOverview = () => {
         totalProducts: productsResult.count || 0,
         featuredProducts: featuredResult.count || 0,
         topProducts: topResult.count || 0,
+        totalOrders: ordersResult.count || 0,
+        totalCustomers: customersResult.data?.length || 0,
       });
     };
 
@@ -34,6 +40,18 @@ const DashboardOverview = () => {
   }, []);
 
   const statCards = [
+    {
+      title: t("overview.totalOrders"),
+      value: stats.totalOrders,
+      icon: ShoppingCart,
+      color: "text-blue-600",
+    },
+    {
+      title: t("overview.totalCustomers"),
+      value: stats.totalCustomers,
+      icon: Users,
+      color: "text-purple-600",
+    },
     {
       title: t("overview.totalCategories"),
       value: stats.totalCategories,
@@ -69,7 +87,7 @@ const DashboardOverview = () => {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {statCards.map((stat) => (
           <Card key={stat.color}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
