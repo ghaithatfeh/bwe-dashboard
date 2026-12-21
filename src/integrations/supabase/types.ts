@@ -384,7 +384,6 @@ export type Database = {
       place_order: {
         Args: {
           p_address: string
-          p_customer_name: string
           p_items: Json
           p_notes?: string
         }
