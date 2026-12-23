@@ -1,10 +1,28 @@
 import type { Database } from "@/integrations/supabase/types";
+import type { ProductColor } from "@/lib/colors";
 import i18n from "@/i18n";
 
 export type OrderStatus = Database["public"]["Enums"]["order_status"];
 export type Order = Database["public"]["Tables"]["orders"]["Row"];
 export type OrderItem = Database["public"]["Tables"]["order_items"]["Row"];
 export type OrderWithItems = Order & { order_items: OrderItem[] };
+
+/** What the order dialog needs from the catalog to edit items. */
+export type OrderProduct = Pick<
+  Database["public"]["Tables"]["products"]["Row"],
+  "id" | "code" | "title_en" | "title_ar" | "title_fr" | "price"
+> & { image_url: string | null; colors: ProductColor[] };
+
+export interface NewOrderItem {
+  product: OrderProduct;
+  /** Number of boxes. */
+  quantity: number;
+  /** A value from the product's colors, or null if it has none. */
+  color: string | null;
+}
+
+/** Most boxes of one item, as enforced by the database. */
+export const MAX_BOXES = 10000;
 
 /** The forward path; "cancelled" sits outside it. */
 export const ORDER_FLOW: OrderStatus[] = ["new", "confirmed", "processing", "delivering", "completed"];
@@ -23,7 +41,7 @@ export const ORDER_STATUS_CLASSES: Record<OrderStatus, string> = {
   cancelled: "border-transparent bg-gray-200 text-gray-700 hover:bg-gray-200",
 };
 
-// These mirror the rules enforced by admin_set_order_status() in the database.
+// These mirror the rules enforced by the admin_* order functions in the database.
 
 export const nextStatus = (status: OrderStatus): OrderStatus | null => {
   const index = ORDER_FLOW.indexOf(status);
@@ -31,6 +49,9 @@ export const nextStatus = (status: OrderStatus): OrderStatus | null => {
 };
 
 export const canCancel = (status: OrderStatus) => status !== "completed" && status !== "cancelled";
+
+/** Items can only be changed before the order is confirmed. */
+export const canEditItems = (status: OrderStatus) => status === "new";
 
 export const hasMissingPrices = (order: OrderWithItems) =>
   order.order_items.some((item) => item.unit_price == null);

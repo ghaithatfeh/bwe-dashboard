@@ -11,10 +11,14 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import {
   ORDER_STATUSES,
+  type NewOrderItem,
   type OrderItem,
+  type OrderProduct,
   type OrderStatus,
   type OrderWithItems,
+  canEditItems,
 } from "@/lib/orders";
+import { normalizeColors } from "@/lib/colors";
 
 const ORDERS_PER_PAGE = 10;
 
@@ -39,6 +43,7 @@ const Orders = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   // Kept as an id so the dialog shows the refreshed order after each change.
   const [viewingOrderId, setViewingOrderId] = useState<number | null>(null);
+  const [products, setProducts] = useState<OrderProduct[]>([]);
   const { toast } = useToast();
   const { t } = useTranslation();
 
@@ -98,6 +103,37 @@ const Orders = () => {
   });
 
   const viewingOrder = orders.find((order) => order.id === viewingOrderId) ?? null;
+  const editingItems = dialogOpen && viewingOrder !== null && canEditItems(viewingOrder.status);
+
+  // The catalog is only needed to edit items; reload it each time so the
+  // prices and colors on offer are current.
+  useEffect(() => {
+    if (!editingItems) return;
+    const fetchProducts = async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, code, title_en, title_ar, title_fr, price, colors, primary_image_url, images")
+        .order("id", { ascending: true });
+
+      if (error) {
+        toast({
+          variant: "destructive",
+          title: t("common.error"),
+          description: t("products.fetchFailed"),
+        });
+        return;
+      }
+      setProducts(
+        data.map(({ primary_image_url, images, colors, ...product }) => ({
+          ...product,
+          image_url: primary_image_url ?? images?.[0] ?? null,
+          colors: normalizeColors(colors),
+        })),
+      );
+    };
+    fetchProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingItems]);
 
   const handleView = (order: OrderWithItems) => {
     setViewingOrderId(order.id);
@@ -147,12 +183,8 @@ const Orders = () => {
     }
   };
 
-  const handleSetPrice = async (item: OrderItem, price: number) => {
-    const { error } = await supabase.rpc("admin_set_order_item_price", {
-      p_item_id: item.id,
-      p_price: price,
-    });
-
+  // Shared ending of every item edit: report the result and refresh the order.
+  const finishItemChange = async (error: { message: string } | null, description: string) => {
     if (error) {
       toast({
         variant: "destructive",
@@ -161,12 +193,50 @@ const Orders = () => {
       });
       return false;
     }
-    toast({
-      title: t("common.success"),
-      description: t("orders.priceUpdated", { code: item.product_code }),
-    });
+    toast({ title: t("common.success"), description });
     await fetchOrders(false);
     return true;
+  };
+
+  const handleSetPrice = async (item: OrderItem, price: number) => {
+    const { error } = await supabase.rpc("admin_set_order_item_price", {
+      p_item_id: item.id,
+      p_price: price,
+    });
+    return finishItemChange(error, t("orders.priceUpdated", { code: item.product_code }));
+  };
+
+  const handleSetQuantity = async (item: OrderItem, quantity: number) => {
+    const { error } = await supabase.rpc("admin_set_order_item_quantity", {
+      p_item_id: item.id,
+      p_quantity: quantity,
+    });
+    return finishItemChange(error, t("orders.quantityUpdated", { code: item.product_code }));
+  };
+
+  const handleSetColor = async (item: OrderItem, color: string) => {
+    const { error } = await supabase.rpc("admin_set_order_item_color", {
+      p_item_id: item.id,
+      p_color: color,
+    });
+    return finishItemChange(error, t("orders.colorUpdated", { code: item.product_code }));
+  };
+
+  const handleAddItem = async (order: OrderWithItems, { product, quantity, color }: NewOrderItem) => {
+    const { error } = await supabase.rpc("admin_add_order_item", {
+      p_order_id: order.id,
+      p_product_id: product.id,
+      p_quantity: quantity,
+      p_color: color ?? undefined,
+    });
+    return finishItemChange(error, t("orders.itemAdded", { code: product.code }));
+  };
+
+  const handleRemoveItem = async (item: OrderItem) => {
+    if (!confirm(t("orders.confirmRemoveItem", { code: item.product_code }))) return false;
+
+    const { error } = await supabase.rpc("admin_remove_order_item", { p_item_id: item.id });
+    return finishItemChange(error, t("orders.itemRemoved", { code: item.product_code }));
   };
 
   const query = searchQuery.trim();
@@ -251,7 +321,12 @@ const Orders = () => {
         order={viewingOrder}
         onSetStatus={handleSetStatus}
         onRestore={handleRestore}
+        products={products}
         onSetPrice={handleSetPrice}
+        onSetQuantity={handleSetQuantity}
+        onSetColor={handleSetColor}
+        onAddItem={handleAddItem}
+        onRemoveItem={handleRemoveItem}
       />
     </div>
   );

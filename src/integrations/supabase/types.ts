@@ -314,6 +314,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_add_order_item: {
+        Args: {
+          p_color?: string
+          p_order_id: number
+          p_product_id: number
+          p_quantity: number
+        }
+        Returns: number
+      }
       admin_delete_user: {
         Args: { target_user_id: string }
         Returns: undefined
@@ -345,6 +354,18 @@ export type Database = {
           phone: string | null
           providers: string[]
         }[]
+      }
+      admin_remove_order_item: {
+        Args: { p_item_id: number }
+        Returns: undefined
+      }
+      admin_set_order_item_color: {
+        Args: { p_color: string; p_item_id: number }
+        Returns: undefined
+      }
+      admin_set_order_item_quantity: {
+        Args: { p_item_id: number; p_quantity: number }
+        Returns: undefined
       }
       admin_set_order_item_price: {
         Args: { p_item_id: number; p_price: number }

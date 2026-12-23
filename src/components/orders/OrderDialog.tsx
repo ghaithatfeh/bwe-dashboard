@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, RotateCcw, XCircle } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, RotateCcw, Trash2, XCircle } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -18,13 +17,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AddOrderItem } from "@/components/orders/AddOrderItem";
+import { ColorLabel, ColorSelect } from "@/components/orders/ColorSelect";
+import { EditableNumber } from "@/components/orders/EditableNumber";
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
-import { getColorName, getColorSwatchStyle, normalizeColors } from "@/lib/colors";
+import { normalizeColors } from "@/lib/colors";
 import {
+  type NewOrderItem,
   type OrderItem,
+  type OrderProduct,
   type OrderStatus,
   type OrderWithItems,
+  MAX_BOXES,
   canCancel,
+  canEditItems,
   formatMAD,
   hasMissingPrices,
   nextStatus,
@@ -41,39 +47,45 @@ interface OrderDialogProps {
   order: OrderWithItems | null;
   onSetStatus: (order: OrderWithItems, status: OrderStatus) => void;
   onRestore: (order: OrderWithItems) => void;
+  /** Catalog for editing items; empty until loaded. */
+  products: OrderProduct[];
+  // These resolve to whether the change was saved.
   onSetPrice: (item: OrderItem, price: number) => Promise<boolean>;
+  onSetQuantity: (item: OrderItem, quantity: number) => Promise<boolean>;
+  onSetColor: (item: OrderItem, color: string) => Promise<boolean>;
+  onAddItem: (order: OrderWithItems, item: NewOrderItem) => Promise<boolean>;
+  onRemoveItem: (item: OrderItem) => Promise<boolean>;
 }
 
-export function OrderDialog({ open, onOpenChange, order, onSetStatus, onRestore, onSetPrice }: OrderDialogProps) {
+export function OrderDialog({
+  open,
+  onOpenChange,
+  order,
+  onSetStatus,
+  onRestore,
+  products,
+  onSetPrice,
+  onSetQuantity,
+  onSetColor,
+  onAddItem,
+  onRemoveItem,
+}: OrderDialogProps) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
-  // Draft prices per item id, as typed.
-  const [prices, setPrices] = useState<Record<number, string>>({});
+  // Item whose color or removal is being saved.
   const [savingItemId, setSavingItemId] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (open) setPrices({});
-  }, [open, order?.id]);
 
   if (!order) return null;
 
   const next = nextStatus(order.status);
   const missingPrices = hasMissingPrices(order);
-  const pricesEditable = order.status === "new";
+  const editable = canEditItems(order.status);
+  const onlyOneItem = order.order_items.length === 1;
 
-  const savePrice = async (item: OrderItem) => {
-    const price = parseFloat(prices[item.id] ?? "");
-    if (!Number.isFinite(price) || price < 0) return;
+  const saveItem = async (item: OrderItem, save: () => Promise<boolean>) => {
     setSavingItemId(item.id);
-    const ok = await onSetPrice(item, price);
+    await save();
     setSavingItemId(null);
-    if (ok) {
-      setPrices((p) => {
-        const rest = { ...p };
-        delete rest[item.id];
-        return rest;
-      });
-    }
   };
 
   return (
@@ -126,13 +138,19 @@ export function OrderDialog({ open, onOpenChange, order, onSetStatus, onRestore,
                 <TableHead className="text-end">{t("orders.pcsPerBox")}</TableHead>
                 <TableHead className="text-end">{t("orders.pricePerBox")}</TableHead>
                 <TableHead className="text-end">{t("orders.total")}</TableHead>
+                {editable && <TableHead />}
               </TableRow>
             </TableHeader>
             <TableBody>
               {order.order_items.map((item) => {
                 const [color] = normalizeColors(item.color ? [item.color] : []);
-                const draft = prices[item.id];
-                const editing = pricesEditable && (item.unit_price == null || draft !== undefined);
+                const productColors =
+                  (editable && products.find((p) => p.id === item.product_id)?.colors) || [];
+                // Keep showing the ordered color even if the product no longer has it.
+                const colorOptions =
+                  color && productColors.length > 0 && !productColors.some((c) => c.value === color.value)
+                    ? [color, ...productColors]
+                    : productColors;
 
                 return (
                   <TableRow key={item.id}>
@@ -148,49 +166,48 @@ export function OrderDialog({ open, onOpenChange, order, onSetStatus, onRestore,
                       </div>
                     </TableCell>
                     <TableCell>
-                      {color ? (
-                        <span className="flex items-center gap-2 whitespace-nowrap">
-                          <span className="h-4 w-4 rounded-full border" style={getColorSwatchStyle(color.value)} />
-                          {getColorName(color, lang)}
-                        </span>
+                      {colorOptions.length > 0 ? (
+                        <ColorSelect
+                          colors={colorOptions}
+                          value={color?.value ?? ""}
+                          disabled={savingItemId === item.id}
+                          onChange={(value) => saveItem(item, () => onSetColor(item, value))}
+                        />
+                      ) : color ? (
+                        <ColorLabel color={color} />
                       ) : (
                         "—"
                       )}
                     </TableCell>
-                    <TableCell className="text-end">{item.quantity}</TableCell>
+                    <TableCell className="text-end">
+                      {editable ? (
+                        <EditableNumber
+                          value={item.quantity}
+                          display={String(item.quantity)}
+                          label={t("orders.changeQuantity")}
+                          min={1}
+                          max={MAX_BOXES}
+                          step={1}
+                          onSave={(quantity) => onSetQuantity(item, quantity)}
+                        />
+                      ) : (
+                        item.quantity
+                      )}
+                    </TableCell>
                     <TableCell className="text-end">{item.quantity_box}</TableCell>
                     <TableCell className="text-end">
-                      {editing ? (
-                        <form
-                          className="flex items-center justify-end gap-2"
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            savePrice(item);
-                          }}
-                        >
-                          <Input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            placeholder={t("orders.currency")}
-                            className="h-8 w-24"
-                            value={draft ?? ""}
-                            onChange={(e) => setPrices((p) => ({ ...p, [item.id]: e.target.value }))}
-                          />
-                          <Button type="submit" size="sm" disabled={!draft || savingItemId === item.id}>
-                            {t("common.save")}
-                          </Button>
-                        </form>
+                      {editable ? (
+                        <EditableNumber
+                          value={item.unit_price}
+                          display={item.unit_price != null ? formatMAD(item.unit_price) : ""}
+                          label={t("orders.changePrice")}
+                          min={0}
+                          step={0.01}
+                          placeholder={t("orders.currency")}
+                          onSave={(price) => onSetPrice(item, price)}
+                        />
                       ) : item.unit_price != null ? (
-                        <button
-                          type="button"
-                          className={pricesEditable ? "hover:underline" : undefined}
-                          disabled={!pricesEditable}
-                          title={pricesEditable ? t("orders.changePrice") : undefined}
-                          onClick={() => setPrices((p) => ({ ...p, [item.id]: String(item.unit_price) }))}
-                        >
-                          {formatMAD(item.unit_price)}
-                        </button>
+                        formatMAD(item.unit_price)
                       ) : (
                         <span className="text-muted-foreground">{t("orders.toConfirm")}</span>
                       )}
@@ -198,6 +215,23 @@ export function OrderDialog({ open, onOpenChange, order, onSetStatus, onRestore,
                     <TableCell className="text-end whitespace-nowrap">
                       {item.unit_price != null ? formatMAD(item.unit_price * item.quantity) : "—"}
                     </TableCell>
+                    {editable && (
+                      <TableCell className="text-end">
+                        {/* The title is on a wrapper because a disabled button shows no tooltip. */}
+                        <span title={t(onlyOneItem ? "orders.lastItem" : "orders.removeItem")}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive"
+                            aria-label={t("orders.removeItem")}
+                            disabled={onlyOneItem || savingItemId === item.id}
+                            onClick={() => saveItem(item, () => onRemoveItem(item))}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </span>
+                      </TableCell>
+                    )}
                   </TableRow>
                 );
               })}
@@ -208,12 +242,17 @@ export function OrderDialog({ open, onOpenChange, order, onSetStatus, onRestore,
                 <TableCell className="text-end font-semibold whitespace-nowrap">
                   {order.total != null ? formatMAD(order.total) : t("orders.toConfirm")}
                 </TableCell>
+                {editable && <TableCell />}
               </TableRow>
             </TableBody>
           </Table>
         </div>
 
-        {pricesEditable && missingPrices && (
+        {editable && (
+          <AddOrderItem key={order.id} products={products} onAdd={(item) => onAddItem(order, item)} />
+        )}
+
+        {editable && missingPrices && (
           <p className="text-sm text-muted-foreground">
             {t("orders.missingPricesNote")}
           </p>
