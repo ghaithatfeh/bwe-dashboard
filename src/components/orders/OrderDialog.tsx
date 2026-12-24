@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, RotateCcw, Trash2, XCircle } from "lucide-react";
+import { ArrowRight, RotateCcw, Trash2, Undo2, XCircle } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -34,6 +34,7 @@ import {
   formatMAD,
   hasMissingPrices,
   nextStatus,
+  previousStatus,
 } from "@/lib/orders";
 import { formatPhone } from "@/lib/phone";
 import { formatDate } from "@/lib/dates";
@@ -47,6 +48,8 @@ interface OrderDialogProps {
   order: OrderWithItems | null;
   onSetStatus: (order: OrderWithItems, status: OrderStatus) => void;
   onRestore: (order: OrderWithItems) => void;
+  /** Moves the order back one step. */
+  onRevert: (order: OrderWithItems) => void;
   /** Catalog for editing items; empty until loaded. */
   products: OrderProduct[];
   // These resolve to whether the change was saved.
@@ -63,6 +66,7 @@ export function OrderDialog({
   order,
   onSetStatus,
   onRestore,
+  onRevert,
   products,
   onSetPrice,
   onSetQuantity,
@@ -78,6 +82,7 @@ export function OrderDialog({
   if (!order) return null;
 
   const next = nextStatus(order.status);
+  const previous = previousStatus(order.status);
   const missingPrices = hasMissingPrices(order);
   const editable = canEditItems(order.status);
   const onlyOneItem = order.order_items.length === 1;
@@ -263,6 +268,12 @@ export function OrderDialog({
             <Button variant="outline" onClick={() => onRestore(order)}>
               <RotateCcw className="h-4 w-4 me-2" />
               {t("orders.restore")}
+            </Button>
+          )}
+          {previous && (
+            <Button variant="outline" onClick={() => onRevert(order)}>
+              <Undo2 className="h-4 w-4 me-2 rtl:-scale-x-100" />
+              {t("orders.revert", { status: t(`orders.statuses.${previous}`).toLowerCase() })}
             </Button>
           )}
           {canCancel(order.status) && (

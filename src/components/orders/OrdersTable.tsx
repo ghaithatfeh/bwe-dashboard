@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, MoreHorizontal, RotateCcw, XCircle } from "lucide-react";
+import { ArrowRight, Eye, MoreHorizontal, RotateCcw, Undo2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -24,6 +24,7 @@ import {
   formatMAD,
   hasMissingPrices,
   nextStatus,
+  previousStatus,
   totalBoxes,
 } from "@/lib/orders";
 import { formatPhone } from "@/lib/phone";
@@ -36,6 +37,8 @@ interface OrdersTableProps {
   onView: (order: OrderWithItems) => void;
   onSetStatus: (order: OrderWithItems, status: OrderStatus) => void;
   onRestore: (order: OrderWithItems) => void;
+  /** Moves the order back one step. */
+  onRevert: (order: OrderWithItems) => void;
   emptyMessage?: string;
 }
 
@@ -45,6 +48,7 @@ export function OrdersTable({
   onView,
   onSetStatus,
   onRestore,
+  onRevert,
   emptyMessage,
 }: OrdersTableProps) {
   const { t } = useTranslation();
@@ -77,6 +81,7 @@ export function OrdersTable({
         <TableBody>
           {orders.map((order) => {
             const next = nextStatus(order.status);
+            const previous = previousStatus(order.status);
             const blocked = next === "confirmed" && hasMissingPrices(order);
             const boxes = totalBoxes(order);
 
@@ -114,7 +119,6 @@ export function OrdersTable({
                         <Button
                           variant="outline"
                           size="sm"
-                          disabled={!next && !canCancel(order.status) && order.status !== "cancelled"}
                           aria-label={t("common.moreActions")}
                         >
                           <MoreHorizontal className="h-4 w-4" />
@@ -131,9 +135,15 @@ export function OrdersTable({
                             {blocked && t("orders.setPricesFirst")}
                           </DropdownMenuItem>
                         )}
+                        {previous && (
+                          <DropdownMenuItem onClick={() => onRevert(order)}>
+                            <Undo2 className="h-4 w-4 me-2 rtl:-scale-x-100" />
+                            {t("orders.revert", { status: t(`orders.statuses.${previous}`).toLowerCase() })}
+                          </DropdownMenuItem>
+                        )}
                         {canCancel(order.status) && (
                           <>
-                            {next && <DropdownMenuSeparator />}
+                            <DropdownMenuSeparator />
                             <DropdownMenuItem
                               className="text-destructive focus:text-destructive"
                               onClick={() => onSetStatus(order, "cancelled")}

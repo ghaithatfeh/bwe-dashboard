@@ -232,6 +232,8 @@ const en = {
     confirmCancel: "Cancel order #{{id}} from {{name}}?",
     confirmRestore: "Restore order #{{id}} from {{name}}? It goes back to the status it had before it was cancelled.",
     restore: "Restore order",
+    revert: "Back to {{status}}",
+    confirmRevert: "Move order #{{id}} from {{name}} back to {{status}}?",
     statusUpdated: "Order #{{id}} is now {{status}}",
     priceUpdated: "Price updated for {{code}}",
     order: "Order",

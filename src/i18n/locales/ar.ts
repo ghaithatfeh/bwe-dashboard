@@ -243,6 +243,8 @@ const ar: Translations<typeof en> = {
     confirmCancel: "هل تريد إلغاء الطلب رقم {{id}} من {{name}}؟",
     confirmRestore: "هل تريد استعادة الطلب رقم {{id}} من {{name}}؟ سيعود إلى الحالة التي كان عليها قبل الإلغاء.",
     restore: "استعادة الطلب",
+    revert: "إرجاع إلى «{{status}}»",
+    confirmRevert: "هل تريد إرجاع الطلب رقم {{id}} من {{name}} إلى حالة «{{status}}»؟",
     statusUpdated: "أصبحت حالة الطلب رقم {{id}}: {{status}}",
     priceUpdated: "تم تحديث سعر {{code}}",
     order: "الطلب",

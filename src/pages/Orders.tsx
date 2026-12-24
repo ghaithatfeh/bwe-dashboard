@@ -17,6 +17,7 @@ import {
   type OrderStatus,
   type OrderWithItems,
   canEditItems,
+  previousStatus,
 } from "@/lib/orders";
 import { normalizeColors } from "@/lib/colors";
 
@@ -183,6 +184,33 @@ const Orders = () => {
     }
   };
 
+  const handleRevert = async (order: OrderWithItems) => {
+    const previous = previousStatus(order.status);
+    if (!previous) return;
+    const status = t(`orders.statuses.${previous}`).toLowerCase();
+    if (!confirm(t("orders.confirmRevert", { id: order.id, name: order.customer_name, status }))) return;
+
+    const { error } = await supabase.rpc("admin_revert_order_status", {
+      p_order_id: order.id,
+      p_from: order.status,
+    });
+
+    if (error) {
+      toast({
+        variant: "destructive",
+        title: t("common.error"),
+        description: error.message,
+      });
+    } else {
+      toast({
+        title: t("common.success"),
+        description: t("orders.statusUpdated", { id: order.id, status }),
+      });
+    }
+    // Also after an error: the order may have been moved by someone else.
+    fetchOrders(false);
+  };
+
   // Shared ending of every item edit: report the result and refresh the order.
   const finishItemChange = async (error: { message: string } | null, description: string) => {
     if (error) {
@@ -299,6 +327,7 @@ const Orders = () => {
         onView={handleView}
         onSetStatus={handleSetStatus}
         onRestore={handleRestore}
+        onRevert={handleRevert}
         emptyMessage={emptyMessage}
       />
 
@@ -321,6 +350,7 @@ const Orders = () => {
         order={viewingOrder}
         onSetStatus={handleSetStatus}
         onRestore={handleRestore}
+        onRevert={handleRevert}
         products={products}
         onSetPrice={handleSetPrice}
         onSetQuantity={handleSetQuantity}

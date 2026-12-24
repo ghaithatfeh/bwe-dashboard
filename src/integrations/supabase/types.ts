@@ -382,6 +382,13 @@ export type Database = {
         Args: { p_order_id: number }
         Returns: Database["public"]["Enums"]["order_status"]
       }
+      admin_revert_order_status: {
+        Args: {
+          p_from: Database["public"]["Enums"]["order_status"]
+          p_order_id: number
+        }
+        Returns: Database["public"]["Enums"]["order_status"]
+      }
       admin_revoke_sessions: {
         Args: { target_user_id: string }
         Returns: undefined

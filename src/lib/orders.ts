@@ -48,6 +48,10 @@ export const nextStatus = (status: OrderStatus): OrderStatus | null => {
   return index >= 0 && index < ORDER_FLOW.length - 1 ? ORDER_FLOW[index + 1] : null;
 };
 
+/** One step back; null for new and cancelled orders. */
+export const previousStatus = (status: OrderStatus): OrderStatus | null =>
+  ORDER_FLOW[ORDER_FLOW.indexOf(status) - 1] ?? null;
+
 export const canCancel = (status: OrderStatus) => status !== "completed" && status !== "cancelled";
 
 /** Items can only be changed before the order is confirmed. */
