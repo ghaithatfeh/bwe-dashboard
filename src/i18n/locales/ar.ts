@@ -230,6 +230,7 @@ const ar: Translations<typeof en> = {
     title: "الطلبات",
     subtitle: "راجع الطلبات المقدّمة عبر الموقع وحدّث حالتها",
     fetchFailed: "تعذّر جلب الطلبات",
+    newOrders: "طلب جديد: {{ids}}",
     all: "الكل ({{count}})",
     statusTab: "{{status}} ({{count}})",
     searchPlaceholder: "ابحث برقم الطلب أو الاسم أو الهاتف...",

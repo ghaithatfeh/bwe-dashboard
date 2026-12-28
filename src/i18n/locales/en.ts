@@ -219,6 +219,7 @@ const en = {
     title: "Orders",
     subtitle: "Review orders placed on the website and update their status",
     fetchFailed: "Failed to fetch orders",
+    newOrders: "New order: {{ids}}",
     all: "All ({{count}})",
     statusTab: "{{status}} ({{count}})",
     searchPlaceholder: "Search by order #, name or phone...",

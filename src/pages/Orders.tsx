@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -6,6 +6,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OrdersTable } from "@/components/orders/OrdersTable";
 import { OrderDialog } from "@/components/orders/OrderDialog";
 import { ListPagination } from "@/components/ListPagination";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 import { usePagination } from "@/hooks/usePagination";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
@@ -22,6 +23,8 @@ import {
 import { normalizeColors } from "@/lib/colors";
 
 const ORDERS_PER_PAGE = 10;
+const REFRESH_INTERVAL_MS = 30_000;
+const NEW_ORDER_TOAST_MS = 15_000;
 
 type StatusFilter = OrderStatus | "all";
 
@@ -48,8 +51,29 @@ const Orders = () => {
   const { toast } = useToast();
   const { t } = useTranslation();
 
-  const fetchOrders = async (showLoading = true) => {
+  // Numbers the requests, so a slow response can't replace a newer one.
+  const lastRequest = useRef(0);
+  const lastApplied = useRef(0);
+  // Highest order id seen so far; null until the first load.
+  const newestOrderId = useRef<number | null>(null);
+
+  const announceNewOrders = (fetched: OrderWithItems[]) => {
+    const newest = newestOrderId.current;
+    newestOrderId.current = Math.max(newest ?? 0, ...fetched.map((order) => order.id));
+    if (newest === null) return;
+
+    const ids = fetched.filter((order) => order.id > newest).map((order) => `#${order.id}`);
+    if (ids.length === 0) return;
+    toast({
+      title: t("orders.newOrders", { ids: ids.join(", ") }),
+      description: ids.length === 1 ? fetched.find((order) => order.id > newest)?.customer_name : undefined,
+      duration: NEW_ORDER_TOAST_MS,
+    });
+  };
+
+  const fetchOrders = async ({ showLoading = false, silent = false } = {}) => {
     if (showLoading) setLoading(true);
+    const request = ++lastRequest.current;
     const { data, error } = await supabase
       .from("orders")
       .select("*, order_items(*)")
@@ -57,20 +81,28 @@ const Orders = () => {
       .order("id", { referencedTable: "order_items", ascending: true });
 
     if (error) {
-      toast({
-        variant: "destructive",
-        title: t("common.error"),
-        description: t("orders.fetchFailed"),
-      });
-    } else {
+      if (!silent) {
+        toast({
+          variant: "destructive",
+          title: t("common.error"),
+          description: t("orders.fetchFailed"),
+        });
+      }
+    } else if (request > lastApplied.current) {
+      lastApplied.current = request;
       setOrders(data || []);
+      announceNewOrders(data || []);
     }
     setLoading(false);
   };
 
   useEffect(() => {
-    fetchOrders();
+    fetchOrders({ showLoading: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Silent: when offline, the next refresh simply tries again.
+  useAutoRefresh(() => fetchOrders({ silent: true }), REFRESH_INTERVAL_MS);
 
   const statusCounts = useMemo(() => {
     const counts: Record<StatusFilter, number> = { all: orders.length } as Record<StatusFilter, number>;
@@ -160,7 +192,7 @@ const Orders = () => {
         title: t("common.success"),
         description: t("orders.statusUpdated", { id: order.id, status: t(`orders.statuses.${status}`).toLowerCase() }),
       });
-      fetchOrders(false);
+      fetchOrders();
     }
   };
 
@@ -180,7 +212,7 @@ const Orders = () => {
         title: t("common.success"),
         description: t("orders.statusUpdated", { id: order.id, status: t(`orders.statuses.${restored}`).toLowerCase() }),
       });
-      fetchOrders(false);
+      fetchOrders();
     }
   };
 
@@ -208,7 +240,7 @@ const Orders = () => {
       });
     }
     // Also after an error: the order may have been moved by someone else.
-    fetchOrders(false);
+    fetchOrders();
   };
 
   // Shared ending of every item edit: report the result and refresh the order.
@@ -222,7 +254,7 @@ const Orders = () => {
       return false;
     }
     toast({ title: t("common.success"), description });
-    await fetchOrders(false);
+    await fetchOrders();
     return true;
   };
 
