@@ -22,7 +22,9 @@ import { Card } from "@/components/ui/card";
 import { Upload, Trash2, Star, Image as ImageIcon } from "lucide-react";
 import {
   COLORFUL_COLOR,
+  PRESET_COLORS,
   TRANSPARENT_COLOR,
+  getColorName,
   getColorSwatchStyle,
   normalizeColors,
   SENTINEL_COLOR_NAMES,
@@ -314,6 +316,11 @@ export function ProductDialog({
   const addColor = () => {
     addColorValue(colorInput);
     setColorInput("");
+  };
+
+  const addPresetColor = (preset: ProductColor) => {
+    if (hasColor(preset.value)) return;
+    setFormData({ ...formData, colors: [...formData.colors, { ...preset }] });
   };
 
   const addTransparentColor = () => addColorValue(TRANSPARENT_COLOR);
@@ -680,6 +687,8 @@ export function ProductDialog({
                     <Button type="button" onClick={addColor}>
                       {t("common.add")}
                     </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       type="button"
                       variant="outline"
@@ -696,6 +705,17 @@ export function ProductDialog({
                     >
                       {t("products.form.colorful")}
                     </Button>
+                    {PRESET_COLORS.map((preset) => (
+                      <Button
+                        key={preset.value}
+                        type="button"
+                        variant="outline"
+                        onClick={() => addPresetColor(preset)}
+                        disabled={hasColor(preset.value)}
+                      >
+                        {getColorName(preset, lang)}
+                      </Button>
+                    ))}
                   </div>
                   <div className="space-y-2 mt-2">
                     {formData.colors.map((color) => (

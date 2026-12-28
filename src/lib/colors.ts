@@ -25,6 +25,14 @@ export const SENTINEL_COLOR_NAMES: Record<string, ProductColorNames> = {
   [COLORFUL_COLOR]: { name_en: "Colorful", name_ar: "ملون", name_fr: "Multicolore" },
 };
 
+/** Common colors offered as one-click buttons, with their names prefilled. */
+export const PRESET_COLORS: ProductColor[] = [
+  { value: "#000000", name_en: "Black", name_ar: "أسود", name_fr: "Noir" },
+  { value: "#ffffff", name_en: "White", name_ar: "أبيض", name_fr: "Blanc" },
+  { value: "#d4af37", name_en: "Gold", name_ar: "ذهبي", name_fr: "Doré" },
+  { value: "#55565a", name_en: "Gray", name_ar: "رمادي", name_fr: "Gris" },
+];
+
 export const isTransparentColor = (color: string) =>
   color.trim().toLowerCase() === TRANSPARENT_COLOR;
 
