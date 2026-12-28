@@ -39,6 +39,7 @@ const ar: Translations<typeof en> = {
     orders: "الطلبات",
     users: "العملاء",
     admins: "المشرفون",
+    settings: "الإعدادات",
     signOut: "تسجيل الخروج",
     signedOut: "تم تسجيل الخروج",
     signedOutDesc: "تم تسجيل خروجك بنجاح",
@@ -298,6 +299,20 @@ const ar: Translations<typeof en> = {
     orderTotal: "إجمالي الطلب",
     missingPricesNote:
       "بعض منتجات هذا الطلب ليس لها سعر. حدّد سعر الصندوق لكل منها قبل تأكيد الطلب.",
+    notifications: {
+      title: "رسائل واتساب",
+      placed: "طلب جديد",
+      customer: "العميل",
+      owner: "المالك",
+      states: {
+        pending: "في الانتظار",
+        sending: "جارٍ الإرسال",
+        sent: "أُرسلت",
+        delivered: "تم التسليم",
+        failed: "فشل الإرسال",
+        skipped: "لم تُرسل (تغيّر الطلب)",
+      },
+    },
     statuses: {
       new: "جديد",
       confirmed: "مؤكَّد",
@@ -380,6 +395,18 @@ const ar: Translations<typeof en> = {
     confirmDeactivate: "هل تريد تعطيل {{name}}؟ سيتم تسجيل خروجه ولن يتمكن من تسجيل الدخول.",
     deactivated: "تم تعطيل المشرف",
     activated: "تم تفعيل المشرف",
+  },
+  settings: {
+    title: "الإعدادات",
+    subtitle: "إعدادات مشتركة بين جميع مستخدمي لوحة التحكم",
+    whatsapp: "إشعارات واتساب",
+    whatsappDesc: "يتلقى المالك رسالة واتساب عند كل طلب جديد وعند كل تغيير في حالة الطلب.",
+    ownerPhone: "رقم واتساب المالك",
+    ownerPhoneHint: "أدخل الرقم مع رمز الدولة. اتركه فارغًا لإيقاف رسائل المالك.",
+    invalidPhone: "أدخل الرقم كاملًا مع رمز الدولة، مثال: \u200e+212612345678",
+    fetchFailed: "فشل تحميل الإعدادات",
+    saved: "تم حفظ رقم المالك",
+    savedOff: "تم إيقاف رسائل المالك",
   },
   password: {
     changeOwn: "تغيير كلمة المرور",

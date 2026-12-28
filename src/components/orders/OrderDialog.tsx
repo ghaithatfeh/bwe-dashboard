@@ -20,6 +20,7 @@ import {
 import { AddOrderItem } from "@/components/orders/AddOrderItem";
 import { ColorLabel, ColorSelect } from "@/components/orders/ColorSelect";
 import { EditableNumber } from "@/components/orders/EditableNumber";
+import { OrderNotifications } from "@/components/orders/OrderNotifications";
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
 import { normalizeColors } from "@/lib/colors";
 import {
@@ -262,6 +263,8 @@ export function OrderDialog({
             {t("orders.missingPricesNote")}
           </p>
         )}
+
+        <OrderNotifications key={`notifications-${order.id}`} orderId={order.id} refreshKey={order.updated_at} />
 
         <DialogFooter>
           {order.status === "cancelled" && (

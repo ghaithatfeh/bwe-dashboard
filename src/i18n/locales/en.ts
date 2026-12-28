@@ -32,6 +32,7 @@ const en = {
     orders: "Orders",
     users: "Customers",
     admins: "Admins",
+    settings: "Settings",
     signOut: "Sign Out",
     signedOut: "Signed out",
     signedOutDesc: "You have been signed out successfully",
@@ -279,6 +280,20 @@ const en = {
     orderTotal: "Order total",
     missingPricesNote:
       "Some products in this order have no price. Set a price per box for each of them before confirming the order.",
+    notifications: {
+      title: "WhatsApp messages",
+      placed: "New order",
+      customer: "Customer",
+      owner: "Owner",
+      states: {
+        pending: "Waiting",
+        sending: "Sending",
+        sent: "Sent",
+        delivered: "Delivered",
+        failed: "Failed",
+        skipped: "Not sent (order changed)",
+      },
+    },
     statuses: {
       new: "New",
       confirmed: "Confirmed",
@@ -361,6 +376,18 @@ const en = {
     confirmDeactivate: "Deactivate {{name}}? They will be signed out and unable to sign in.",
     deactivated: "Admin deactivated",
     activated: "Admin activated",
+  },
+  settings: {
+    title: "Settings",
+    subtitle: "Settings shared by everyone who uses the dashboard",
+    whatsapp: "WhatsApp notifications",
+    whatsappDesc: "The owner gets a WhatsApp message for every new order and every status change.",
+    ownerPhone: "Owner's WhatsApp number",
+    ownerPhoneHint: "Include the country code. Leave empty to turn off the owner's messages.",
+    invalidPhone: "Enter a full number with its country code, for example +212612345678",
+    fetchFailed: "Failed to load the settings",
+    saved: "The owner's number has been saved",
+    savedOff: "The owner's messages are turned off",
   },
   password: {
     changeOwn: "Change password",

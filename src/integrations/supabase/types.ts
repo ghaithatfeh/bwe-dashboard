@@ -115,6 +115,86 @@ export type Database = {
           },
         ]
       }
+      notification_settings: {
+        Row: {
+          id: boolean
+          owner_phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          owner_phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          owner_phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      order_notifications: {
+        Row: {
+          actor_name: string | null
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          error: string | null
+          id: number
+          order_id: number
+          order_status: Database["public"]["Enums"]["order_status"]
+          phone: string
+          placed: boolean
+          provider_id: string | null
+          recipient: string
+          send_after: string
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          actor_name?: string | null
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: never
+          order_id: number
+          order_status: Database["public"]["Enums"]["order_status"]
+          phone: string
+          placed: boolean
+          provider_id?: string | null
+          recipient: string
+          send_after?: string
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          actor_name?: string | null
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: never
+          order_id?: number
+          order_status?: Database["public"]["Enums"]["order_status"]
+          phone?: string
+          placed?: boolean
+          provider_id?: string | null
+          recipient?: string
+          send_after?: string
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_notifications_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           address: string
@@ -122,6 +202,7 @@ export type Database = {
           created_at: string
           customer_name: string
           id: number
+          locale: string
           notes: string | null
           phone: string
           status: Database["public"]["Enums"]["order_status"]
@@ -135,6 +216,7 @@ export type Database = {
           created_at?: string
           customer_name: string
           id?: never
+          locale?: string
           notes?: string | null
           phone: string
           status?: Database["public"]["Enums"]["order_status"]
@@ -148,6 +230,7 @@ export type Database = {
           created_at?: string
           customer_name?: string
           id?: never
+          locale?: string
           notes?: string | null
           phone?: string
           status?: Database["public"]["Enums"]["order_status"]
@@ -413,6 +496,7 @@ export type Database = {
         Args: {
           p_address: string
           p_items: Json
+          p_locale?: string
           p_notes?: string
         }
         Returns: number
