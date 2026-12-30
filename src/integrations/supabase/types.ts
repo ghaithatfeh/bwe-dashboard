@@ -392,6 +392,24 @@ export type Database = {
         }
         Relationships: []
       }
+      website_settings: {
+        Row: {
+          id: boolean
+          show_prices: boolean
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          show_prices?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          show_prices?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

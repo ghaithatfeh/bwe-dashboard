@@ -380,6 +380,13 @@ const en = {
   settings: {
     title: "Settings",
     subtitle: "Settings shared by everyone who uses the dashboard",
+    website: "Website",
+    websiteDesc: "What visitors see on the website.",
+    showPrices: "Show prices",
+    showPricesHint:
+      "When off, no prices appear on the website, including in the cart and in customers' orders. The dashboard still shows them.",
+    pricesShown: "Prices are now shown on the website",
+    pricesHidden: "Prices are now hidden on the website",
     whatsapp: "WhatsApp notifications",
     whatsappDesc: "The owner gets a WhatsApp message for every new order and every status change.",
     ownerPhone: "Owner's WhatsApp number",
