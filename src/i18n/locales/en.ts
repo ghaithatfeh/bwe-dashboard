@@ -384,7 +384,7 @@ const en = {
     websiteDesc: "What visitors see on the website.",
     showPrices: "Show prices",
     showPricesHint:
-      "When off, no prices appear on the website, including in the cart and in customers' orders. The dashboard still shows them.",
+      "When off, products and the cart show no prices. Customers still see prices in their orders and WhatsApp messages.",
     pricesShown: "Prices are now shown on the website",
     pricesHidden: "Prices are now hidden on the website",
     whatsapp: "WhatsApp notifications",

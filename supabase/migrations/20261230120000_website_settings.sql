@@ -3,7 +3,8 @@
 
 CREATE TABLE public.website_settings (
   id boolean PRIMARY KEY DEFAULT true CHECK (id),
-  -- false hides every price on the website, including in customers' orders.
+  -- false hides product and cart prices on the website. Customers still see
+  -- the prices of their own orders.
   show_prices boolean NOT NULL DEFAULT true,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
