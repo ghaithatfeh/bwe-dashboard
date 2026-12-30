@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import WebsitePricesCard from "@/components/settings/WebsitePricesCard";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,6 +64,8 @@ const Settings = () => {
         <h2 className="text-3xl font-bold tracking-tight">{t("settings.title")}</h2>
         <p className="text-muted-foreground">{t("settings.subtitle")}</p>
       </div>
+
+      <WebsitePricesCard />
 
       <Card className="max-w-xl">
         <CardHeader>
