@@ -8,17 +8,17 @@ import { AdminsTable } from "@/components/admins/AdminsTable";
 import { CreateAdminDialog } from "@/components/admins/CreateAdminDialog";
 import { PasswordDialog } from "@/components/admins/PasswordDialog";
 import { useToast } from "@/hooks/use-toast";
-import { isSuperAdmin } from "@/lib/admin";
+import { useDashboard } from "@/hooks/useDashboard";
 
 export type Admin = Database["public"]["Functions"]["admin_list_admins"]["Returns"][number];
 
 const Admins = () => {
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { isSuperAdmin: canManage } = useDashboard();
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [canManage, setCanManage] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [passwordTarget, setPasswordTarget] = useState<Admin | null>(null);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -36,7 +36,6 @@ const Admins = () => {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setCurrentUserId(data.user?.id ?? null));
-    isSuperAdmin().then(setCanManage);
     fetchAdmins();
   }, []);
 

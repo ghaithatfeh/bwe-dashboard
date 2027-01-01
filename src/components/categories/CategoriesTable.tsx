@@ -20,6 +20,8 @@ interface CategoriesTableProps {
   /** Full list, used to resolve parent names; defaults to `categories`. */
   allCategories?: Category[];
   loading: boolean;
+  /** Only the super admin gets the row actions. */
+  canManage: boolean;
   onEdit: (category: Category) => void;
   onDelete: (id: number) => void;
 }
@@ -28,6 +30,7 @@ export function CategoriesTable({
   categories,
   allCategories = categories,
   loading,
+  canManage,
   onEdit,
   onDelete,
 }: CategoriesTableProps) {
@@ -63,7 +66,7 @@ export function CategoriesTable({
             <TableHead>{t("categories.frenchTitle")}</TableHead>
             <TableHead>{t("categories.type")}</TableHead>
             <TableHead>{t("categories.parent")}</TableHead>
-            <TableHead className="text-end">{t("common.actions")}</TableHead>
+            {canManage && <TableHead className="text-end">{t("common.actions")}</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -83,24 +86,26 @@ export function CategoriesTable({
               <TableCell>
                 {category.parent_id ? getCategoryName(category.parent_id) : "-"}
               </TableCell>
-              <TableCell className="text-end">
-                <div className="flex justify-end gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onEdit(category)}
-                  >
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => onDelete(category.id)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </TableCell>
+              {canManage && (
+                <TableCell className="text-end">
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onEdit(category)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => onDelete(category.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>

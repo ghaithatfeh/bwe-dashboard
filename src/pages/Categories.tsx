@@ -6,6 +6,7 @@ import { CategoryDialog } from "@/components/categories/CategoryDialog";
 import { CategoriesTable } from "@/components/categories/CategoriesTable";
 import { ListPagination } from "@/components/ListPagination";
 import { usePagination } from "@/hooks/usePagination";
+import { useDashboard } from "@/hooks/useDashboard";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 
@@ -29,6 +30,7 @@ const Categories = () => {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { isSuperAdmin: canManage } = useDashboard();
 
   const fetchCategories = async () => {
     setLoading(true);
@@ -99,22 +101,25 @@ const Categories = () => {
         <div>
           <h2 className="text-3xl font-bold tracking-tight">{t("categories.title")}</h2>
           <p className="text-muted-foreground">
-            {t("categories.subtitle")}
+            {canManage ? t("categories.subtitle") : t("categories.subtitleReadOnly")}
           </p>
         </div>
-        <Button onClick={() => {
-          setEditingCategory(null);
-          setDialogOpen(true);
-        }}>
-          <Plus className="h-4 w-4 me-2" />
-          {t("categories.add")}
-        </Button>
+        {canManage && (
+          <Button onClick={() => {
+            setEditingCategory(null);
+            setDialogOpen(true);
+          }}>
+            <Plus className="h-4 w-4 me-2" />
+            {t("categories.add")}
+          </Button>
+        )}
       </div>
 
       <CategoriesTable
         categories={paginatedItems}
         allCategories={categories}
         loading={loading}
+        canManage={canManage}
         onEdit={handleEdit}
         onDelete={handleDelete}
       />

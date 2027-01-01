@@ -6,12 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useDashboard } from "@/hooks/useDashboard";
 import { useToast } from "@/hooks/use-toast";
 import { parseInternationalPhone } from "@/lib/phone";
 
 const Settings = () => {
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { isSuperAdmin: canManage } = useDashboard();
   const [ownerPhone, setOwnerPhone] = useState("");
   // The form stays disabled until loaded, so a failed load can't be saved as empty.
   const [loaded, setLoaded] = useState(false);
@@ -41,7 +43,7 @@ const Settings = () => {
     }
 
     setSaving(true);
-    // .single() turns "no row updated" (not an admin any more) into an error.
+    // .single() turns "no row updated" (not the super admin any more) into an error.
     const { error } = await supabase
       .from("notification_settings")
       .update({ owner_phone: phone })
@@ -62,10 +64,12 @@ const Settings = () => {
     <div className="space-y-6">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">{t("settings.title")}</h2>
-        <p className="text-muted-foreground">{t("settings.subtitle")}</p>
+        <p className="text-muted-foreground">
+          {canManage ? t("settings.subtitle") : t("settings.subtitleReadOnly")}
+        </p>
       </div>
 
-      <WebsitePricesCard />
+      <WebsitePricesCard canManage={canManage} />
 
       <Card className="max-w-xl">
         <CardHeader>
@@ -87,7 +91,7 @@ const Settings = () => {
                   setOwnerPhone(e.target.value);
                   setInvalid(false);
                 }}
-                disabled={!loaded || saving}
+                disabled={!canManage || !loaded || saving}
                 aria-invalid={invalid}
                 aria-describedby="owner_phone_hint"
               />
@@ -99,9 +103,11 @@ const Settings = () => {
                 {invalid ? t("settings.invalidPhone") : t("settings.ownerPhoneHint")}
               </p>
             </div>
-            <Button type="submit" disabled={!loaded || saving}>
-              {saving ? t("common.saving") : t("common.save")}
-            </Button>
+            {canManage && (
+              <Button type="submit" disabled={!loaded || saving}>
+                {saving ? t("common.saving") : t("common.save")}
+              </Button>
+            )}
           </form>
         </CardContent>
       </Card>

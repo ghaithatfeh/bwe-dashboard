@@ -8,6 +8,7 @@ import { ProductsTable } from "@/components/products/ProductsTable";
 import { ImportProductsDialog } from "@/components/products/ImportProductsDialog";
 import { ListPagination } from "@/components/ListPagination";
 import { usePagination } from "@/hooks/usePagination";
+import { useDashboard } from "@/hooks/useDashboard";
 import { useToast } from "@/hooks/use-toast";
 import { Category } from "./Categories";
 import { normalizeColors, type ProductColor } from "@/lib/colors";
@@ -54,6 +55,7 @@ const Products = () => {
   const [exporting, setExporting] = useState(false);
   const { toast } = useToast();
   const { t } = useTranslation();
+  const { isSuperAdmin: canManage } = useDashboard();
 
   const fetchData = async () => {
     setLoading(true);
@@ -114,7 +116,7 @@ const Products = () => {
     resetKey: searchQuery.trim().toLowerCase(),
   });
 
-  const handleEdit = (product: Product) => {
+  const handleOpen = (product: Product) => {
     setEditingProduct(product);
     setDialogOpen(true);
   };
@@ -174,7 +176,7 @@ const Products = () => {
         <div>
           <h2 className="text-3xl font-bold tracking-tight">{t("products.title")}</h2>
           <p className="text-muted-foreground">
-            {t("products.subtitle")}
+            {canManage ? t("products.subtitle") : t("products.subtitleReadOnly")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -186,21 +188,25 @@ const Products = () => {
             <Upload className="h-4 w-4 me-2" />
             {t("products.export")}
           </Button>
-          <Button
-            variant="outline"
-            onClick={() => setImportOpen(true)}
-            disabled={loading}
-          >
-            <Download className="h-4 w-4 me-2" />
-            {t("products.import.button")}
-          </Button>
-          <Button onClick={() => {
-            setEditingProduct(null);
-            setDialogOpen(true);
-          }}>
-            <Plus className="h-4 w-4 me-2" />
-            {t("products.add")}
-          </Button>
+          {canManage && (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => setImportOpen(true)}
+                disabled={loading}
+              >
+                <Download className="h-4 w-4 me-2" />
+                {t("products.import.button")}
+              </Button>
+              <Button onClick={() => {
+                setEditingProduct(null);
+                setDialogOpen(true);
+              }}>
+                <Plus className="h-4 w-4 me-2" />
+                {t("products.add")}
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -230,7 +236,8 @@ const Products = () => {
         products={paginatedItems}
         categories={categories}
         loading={loading}
-        onEdit={handleEdit}
+        canManage={canManage}
+        onOpen={handleOpen}
         onDelete={handleDelete}
         emptyMessage={
           searchQuery ? t("products.noMatch", { query: searchQuery.trim() }) : undefined
@@ -254,6 +261,7 @@ const Products = () => {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         product={editingProduct}
+        readOnly={!canManage}
         categories={categories}
         onSuccess={fetchData}
       />

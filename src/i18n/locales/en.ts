@@ -62,6 +62,7 @@ const en = {
   categories: {
     title: "Categories",
     subtitle: "Manage your product categories and subcategories",
+    subtitleReadOnly: "Product categories and subcategories. Only the super admin can change them.",
     add: "Add Category",
     edit: "Edit Category",
     editDesc: "Update the category information below",
@@ -89,10 +90,13 @@ const en = {
   products: {
     title: "Products",
     subtitle: "Manage your product catalog",
+    subtitleReadOnly: "Your product catalog. Only the super admin can change it.",
     add: "Add Product",
     edit: "Edit Product",
     editDesc: "Update product information",
     addDesc: "Add a new product to your catalog",
+    view: "Product details",
+    viewDesc: "Only the super admin can change products",
     loading: "Loading products...",
     empty: "No products found. Create your first product to get started.",
     image: "Image",
@@ -380,6 +384,7 @@ const en = {
   settings: {
     title: "Settings",
     subtitle: "Settings shared by everyone who uses the dashboard",
+    subtitleReadOnly: "Settings shared by everyone who uses the dashboard. Only the super admin can change them.",
     website: "Website",
     websiteDesc: "What visitors see on the website.",
     showPrices: "Show prices",

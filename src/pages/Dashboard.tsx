@@ -7,7 +7,8 @@ import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { Outlet } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { KeyRound, LogOut } from "lucide-react";
-import { isAdmin } from "@/lib/admin";
+import { isAdmin, isSuperAdmin } from "@/lib/admin";
+import type { DashboardContext } from "@/hooks/useDashboard";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { PasswordDialog } from "@/components/admins/PasswordDialog";
@@ -17,6 +18,7 @@ const Dashboard = () => {
   const { toast } = useToast();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
+  const [superAdmin, setSuperAdmin] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
 
   useEffect(() => {
@@ -24,6 +26,7 @@ const Dashboard = () => {
       if (!session) {
         navigate("/auth");
       } else if (await isAdmin()) {
+        setSuperAdmin(await isSuperAdmin());
         setLoading(false);
       } else {
         // The sign-out triggers the redirect to /auth below.
@@ -77,7 +80,7 @@ const Dashboard = () => {
             </div>
           </header>
           <main className="flex-1 p-6">
-            <Outlet />
+            <Outlet context={{ isSuperAdmin: superAdmin } satisfies DashboardContext} />
           </main>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { Edit, Trash2, Star, Image as ImageIcon } from "lucide-react";
+import { Edit, Eye, Trash2, Star, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -19,7 +19,9 @@ interface ProductsTableProps {
   products: Product[];
   categories: Category[];
   loading: boolean;
-  onEdit: (product: Product) => void;
+  /** Only the super admin can edit and delete; others open a read-only view. */
+  canManage: boolean;
+  onOpen: (product: Product) => void;
   onDelete: (id: number) => void;
   /** Shown when the list is empty; defaults to the "create your first product" hint. */
   emptyMessage?: string;
@@ -29,7 +31,8 @@ export function ProductsTable({
   products,
   categories,
   loading,
-  onEdit,
+  canManage,
+  onOpen,
   onDelete,
   emptyMessage,
 }: ProductsTableProps) {
@@ -112,17 +115,20 @@ export function ProductsTable({
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => onEdit(product)}
+                    onClick={() => onOpen(product)}
+                    aria-label={canManage ? t("products.edit") : t("products.view")}
                   >
-                    <Edit className="h-4 w-4" />
+                    {canManage ? <Edit className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => onDelete(product.id)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  {canManage && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => onDelete(product.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
               </TableCell>
             </TableRow>

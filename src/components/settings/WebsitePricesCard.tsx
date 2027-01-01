@@ -6,8 +6,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 
+interface WebsitePricesCardProps {
+  /** Only the super admin can switch it. */
+  canManage: boolean;
+}
+
 /** Shows or hides all prices on the website. Saved as soon as it is switched. */
-const WebsitePricesCard = () => {
+const WebsitePricesCard = ({ canManage }: WebsitePricesCardProps) => {
   const { toast } = useToast();
   const { t } = useTranslation();
   // null until loaded; the switch stays disabled so it can't save a guess.
@@ -30,7 +35,7 @@ const WebsitePricesCard = () => {
   const handleChange = async (checked: boolean) => {
     setShowPrices(checked);
     setSaving(true);
-    // .single() turns "no row updated" (not an admin any more) into an error.
+    // .single() turns "no row updated" (not the super admin any more) into an error.
     const { error } = await supabase
       .from("website_settings")
       .update({ show_prices: checked })
@@ -63,7 +68,7 @@ const WebsitePricesCard = () => {
             id="show_prices"
             checked={showPrices ?? false}
             onCheckedChange={handleChange}
-            disabled={showPrices === null || saving}
+            disabled={!canManage || showPrices === null || saving}
             aria-describedby="show_prices_hint"
           />
         </div>

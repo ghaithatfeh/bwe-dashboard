@@ -11,7 +11,7 @@ export const isAdmin = async () => {
   return !error && data === true;
 };
 
-/** Only the super admin can create admins, set their passwords and deactivate them. */
+/** Only the super admin can manage admins, categories, products and settings. */
 export const isSuperAdmin = async () => {
   const { data, error } = await supabase.rpc("is_super_admin");
   return !error && data === true;
